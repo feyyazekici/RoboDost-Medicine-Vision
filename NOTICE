@@ -1,0 +1,25 @@
+RoboDost-Medicine-Vision
+Copyright 2026 Abdullah Feyyaz Ekici
+
+The source code of this repository is licensed under the Apache License,
+Version 2.0 (see LICENSE).
+
+Third-party components
+----------------------
+* Ultralytics YOLO (https://github.com/ultralytics/ultralytics)
+  Ultralytics YOLO is released by its authors under the AGPL-3.0 license, with
+  a separate Enterprise License available for commercial use. This project
+  imports the `ultralytics` package at runtime, and models/best.pt was
+  produced with that toolchain. Anyone redistributing or commercially
+  deploying this project is responsible for complying with the Ultralytics
+  license terms.
+
+* EasyOCR (Apache-2.0), RapidFuzz (MIT), OpenCV (Apache-2.0), NumPy (BSD-3),
+  PyTorch (BSD-style) are used as runtime dependencies under their respective
+  licenses.
+
+Medical disclaimer
+------------------
+This software is an assistive tool and is not a medical device. It must not
+replace a pharmacist's or physician's instructions. Always verify dosage
+information with a qualified professional.
