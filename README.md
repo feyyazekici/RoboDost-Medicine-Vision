@@ -2,22 +2,162 @@
 
 # 💊 RoboDost-Medicine-Vision
 
-### Assistive Medicine Box Detection, Turkish Yellow Pharmacy Label Parser & Scheduled Dose Safety System for the Visually Impaired
+### Görme Engelli Bireyler İçin Yardımcı İlaç Kutusu Tanıma, Türkçe Sarı Eczane Etiketi Çözümleyici ve Planlı Doz Güvenlik Sistemi
+*Assistive Medicine Box Detection, Turkish Yellow Pharmacy Label Parser & Scheduled Dose Safety System for the Visually Impaired*
 
 [![License](https://img.shields.io/badge/Code%20License-Apache%202.0-2563eb.svg)](LICENSE)
-[![Detector](https://img.shields.io/badge/YOLOv8-Custom%20Medicine%20Box%20Detector-16a34a.svg)](#arch-en)
-[![OCR & NLP](https://img.shields.io/badge/Turkish%20Rx%20Parser-Yellow%20Pharmacy%20Sticker%20OCR-f59e0b.svg)](#patterns-en)
-[![Safety Shield](https://img.shields.io/badge/Safety-Wrong--Box%20%26%20Duplicate--Dose%20Guard-dc2626.svg)](#features-en)
-[![Edge AI](https://img.shields.io/badge/Edge%20AI-Jetson%20Orin%20Nano%20%7C%20PC-76b900.svg)](#ros2-en)
+[![Detector](https://img.shields.io/badge/YOLOv8-Custom%20Medicine%20Box%20Detector-16a34a.svg)](#arch-tr)
+[![OCR & NLP](https://img.shields.io/badge/Turkish%20Rx%20Parser-Yellow%20Pharmacy%20Sticker%20OCR-f59e0b.svg)](#patterns-tr)
+[![Safety Shield](https://img.shields.io/badge/Safety-Wrong--Box%20%26%20Duplicate--Dose%20Guard-dc2626.svg)](#features-tr)
+[![Edge AI](https://img.shields.io/badge/Edge%20AI-Jetson%20Orin%20Nano%20%7C%20PC-76b900.svg)](#ros2-tr)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314e.svg)](package.xml)
 [![Release](https://img.shields.io/badge/Release-v1.0.0%20Weights-0ea5e9.svg)](https://github.com/feyyazekici/RoboDost-Medicine-Vision/releases)
 
-**Author:** Abdullah Feyyaz Ekici
+**Geliştirici / Author:** Abdullah Feyyaz Ekici
 
-[**🇬🇧 English Documentation**](#en-docs) • [**🇹🇷 Türkçe Dokümantasyon**](#tr-docs) • [**🏗️ Architecture**](#arch-en) • [**🚀 Quick Start**](#quickstart-en) • [**🔌 ROS2 Interface**](#ros2-en) • [**📚 Citation**](#citation)
+[**🇹🇷 Türkçe Dokümantasyon**](#tr-docs) • [**🇬🇧 English Documentation**](#en-docs) • [**🏗️ Mimari**](#arch-tr) • [**🚀 Hızlı Kurulum**](#quickstart-tr) • [**🔌 ROS2 Arayüzü**](#ros2-tr) • [**📚 Atıf / Citation**](#citation)
 
 </div>
 
+---
+
+<a id="tr-docs"></a>
+
+# 🇹🇷 Türkçe Dokümantasyon
+
+## 1. Problem Tanımı ve Motivasyon
+
+Görme engelli ve az gören bireylerin günlük ilaç kullanımında karşılaştığı en kritik risk yalnızca kutu adını okuyamamak değildir:
+1. **Braille İçermeyen Sarı Eczane Etiketleri:** Türkiye'de eczaneler ilaç kutularına hastaya özel dozaj talimatlarını içeren **sarı etiketler** (*ör. "SABAH 1 AKŞAM 1 TOK"*, *"12 SAAT ARAYLA"*, *"KAHVALTIDAN YARIM SAAT ÖNCE"*) yapıştırır. Bu etiketler hiçbir zaman Braille (kabartma) alfabesiyle basılmaz.
+2. **Sonradan Görme Kaybında Düşük Braille Okuryazarlığı:** İleri yaşta veya sonradan görme kaybı yaşayan bireylerin büyük çoğunluğu Braille kutu yazılarını okuyamaz.
+3. **Yanlış Kutu ve Çift Doz Tehlikesi:** Benzer boyutlu ilaç kutuları kolayca karıştırılabilir; ilaç saatinde yanlış kutunun alınması veya aynı dozun iki kez içilmesi ciddi sağlık riski doğurur.
+
+**RoboDost-Medicine-Vision**, hem **bağımsız masaüstü/dizüstü uygulaması** hem de **NVIDIA Jetson Orin Nano** gibi gömülü platformları hedefleyen bir **ROS2 Humble/Jazzy paketi (`robodost_medicine`)** olarak çalışan uçtan uca yardımcı bilgisayarla görme boru hattı sunar.
+
+---
+
+<a id="arch-tr"></a>
+
+## 2. Asenkron Çok İş Parçacıklı Mimari
+
+```mermaid
+flowchart TB
+    A["Kamera Akışı (25–30 FPS Ana İş Parçacığı)"] --> B["YOLOv8 İlaç Kutusu Tespiti\n(models/best.pt veya TensorRT FP16 .engine)"]
+    B --> C["Laplacian Netlik ve Sesli Kadraj Yönlendirme\n('Yaklaştırın / Sağa kaydırın / Sabit tutun')"]
+    C --> D["Çift Geçişli HSV Sarı Etiket Bölütleme\n(< 1 ms, Gölgeye Dayanıklı V >= 32)"]
+    D --> E["Engelsiz Arka Plan OCR İş Parçacığı\n(LAB CLAHE İyileştirme + EasyOCR TR/EN)"]
+    E --> F["Yazı Boyu Ağırlıklı Kutu Marka Eşleştirme\n(RapidFuzz Token-Set + 2B HSV Renk Histogramı)"]
+    E --> G["TurkishPrescriptionParser\n(Doz Aralığı, Adet, Aç/Tok Kuralı ve Klinik Notlar)"]
+    F & G --> H["Kişisel SQLite Ecza Dolabı (MedVaultDB)"]
+    H --> I["Zamanlanmış Hatırlatma Servisi ve Güvenlik Kalkanı\n(Yanlış Kutu Uyarısı + Çift Doz Koruması + TTS)"]
+```
+
+<a id="features-tr"></a>
+
+## 3. Temel Yetenekler
+
+1. **Sıfır Donmalı Asenkron Görüntü & OCR Boru Hattı (`AccessibleMedicinePipeline`):**
+   * YOLOv8 kutu tespiti, Laplacian bulanıklık elemesi ve gerçek zamanlı sesli kadraj yönlendirmesini ana iş parçacığında **25–30 FPS** çalıştırırken, çift dilli `EasyOCR` (`tr`, `en`) + `CLAHE` kontrast iyileştirme işlemini arka plan iş parçacığına devreder.
+2. **Gölgeye Dayanıklı Çift Geçişli HSV Sarı Etiket Dedektörü (`YellowLabelDetector`):**
+   * Tespit edilen ilaç kutusu içindeki sarı eczane etiketlerini `< 1 ms` sürede böler (`V = 32` gölge seviyesine kadar dayanıklı). Kutu ticari adı okunmadan önce sarı etiket bölgesini otomatik maskeleyerek el yazısı/baskı dozaj metinlerinin marka eşleştirmesini bozmasını engeller.
+3. **Klinik Tutarlı Türkçe Reçete Çözümleyici (`TurkishPrescriptionParser`):**
+   * Yalnızca *"tok karnına"* ifadesinden keyfi alarm saati uydurmaz; doz periyotlarını (`6 / 8 / 12 / 24 saat`), günlük sıklıkları (`2X1`, `GÜNDE 3 DEFA`), ilaç formlarını (*tablet, kapsül, saşe, damla, flakon*) ve klinik uyarıları (*mide koruyucu, kas gevşetici, antibiyotik, çiğnemeden yutunuz*) çıkarır.
+   * **Tek-Çapa Takvim Genişletme:** Kullanıcı 12 saat aralıklı bir ilaç için yalnızca ilk doz saatini (`"10:30"` veya sesli `"sabah 10 buçuk"`) verdiğinde sistem tüm 24 saatlik döngüyü (`["10:30", "22:30"]`) otomatik hesaplar.
+4. **Kişisel Yerel `SQLite` Ecza Dolabı (`MedVaultDB`):**
+   * Çok-kareli kayıt moduyla ilacın ticari adını, mg bilgisini, 2B HSV renk histogramını ve çözümlenmiş sarı etiket kurallarını yerel `medvault.db` veritabanında saklar. Sonraki günlerde kutunun **etiketsiz arka yüzü** gösterilse bile tüm kullanım talimatları hatırlanır ve seslendirilir.
+5. **Yanlış Kutu ve Çift Doz Güvenlik Kalkanı (`MedicationReminderService`):**
+   * Aktif hatırlatma penceresinde kullanıcı farklı bir ilaç kutusu gösterirse anında uyarı (**"DİKKAT! Yanlış ilaç kutusu"**) verir; halihazırda alınmış bir doz tekrar okutulursa çift doz uyarısı yapar.
+   * Kamera ve GPU kapalıyken 7/24 arka plan takibi yapan ultra-hafif `idle_reminder_daemon.py` (`~%0 CPU`, `~15 MB RAM`) servisini içerir.
+
+---
+
+<a id="patterns-tr"></a>
+
+## 4. Desteklenen Türkçe Sarı Etiket ve Sesli Saat Örnekleri
+
+| Sarı Eczane Etiketi Metni | Çözümlenen Yapısal Çıktı | Kullanıcı Saat Girişi | Üretilen Takvim |
+| :--- | :--- | :--- | :---: |
+| `SABAH 1 AKŞAM 1 TOK KARNINA` | `Sabah 1, Akşam 1 — tok karnına (12 saat aralıklı)` | `"09:00"` | `09:00, 21:00` |
+| `3X1 AÇ KARNINA ANTİBİYOTİK` | `Günde 3 defa (8 saat aralıklı, 1 tablet) — aç karnına, antibiyotik` | `"08:00"` | `08:00, 16:00, 00:00` |
+| `KAHVALTIDAN YARIM SAAT ÖNCE 1 DEFA MİDE KORUYUCU` | `Günde 1 defa — kahvaltıdan 30 dk önce, mide koruyucu` | `"sabah 8 buçuk"` | `08:30` |
+| `12 SAAT ARAYLA ÇİĞNEMEDEN SUYLA YUTUNUZ` | `12 saat arayla (günde 2 defa) — çiğnemeden suyla yutunuz` | `"10:30"` | `10:30, 22:30` |
+| `AĞRI KESİCİ TOK` | `Tok karnına, ağrı kesici (gerektikçe)` | `"yok"` / `""` | *(Sabit alarm yok)* |
+
+---
+
+## 5. Depo Yapısı ve Ağırlık Yönetimi
+
+```text
+RoboDost-Medicine-Vision/
+├── models/
+│   ├── best.pt                          # Eğitilmiş YOLOv8 ilaç kutusu dedektörü (18,7 MB)
+│   └── export_tensorrt.py               # Jetson Orin Nano FP16 TensorRT (.engine) dönüştürücü
+├── robodost_medicine/
+│   ├── __init__.py
+│   ├── pipeline.py                      # Asenkron YOLOv8 + CLAHE OCR + Kadraj Yönlendirme motoru
+│   ├── yellow_label.py                  # Çift geçişli HSV etiket bölütleme ve Türkçe reçete/saat çözümleyici
+│   ├── database.py                      # SQLite kişisel ecza dolabı (MedVaultDB) ve doz kayıtları
+│   ├── reminder_service.py              # Planlı hatırlatma, yanlış kutu ve çift doz koruma servisi
+│   ├── medicine_node.py                 # ROS2 kamera doğrulama, kayıt ve TTS yayın düğümü
+│   └── reminder_daemon_node.py          # ROS2 sıfır-GPU 7/24 bekleme hatırlatma düğümü
+├── pc_medicine_demo.py                  # Bağımsız PC canlı kamera uygulaması (ROS2 gerektirmez)
+├── idle_reminder_daemon.py              # Bağımsız 7/24 arka plan hatırlatma servisi
+├── package.xml & setup.py               # ROS2 ament_python derleme yapılandırması
+├── requirements.txt                     # Python çalışma zamanı bağımlılıkları
+└── LICENSE, NOTICE, CITATION.cff
+```
+
+> **Ağırlık Depolama Politikası:** Temel `v1.0.0` dedektör ağırlığı (`models/best.pt`, `18,7 MB`) tek komutla çevrimdışı kurulum için repoda yer almakta ve [**GitHub Releases (`v1.0.0`)**](https://github.com/feyyazekici/RoboDost-Medicine-Vision/releases) altında arşivlenmektedir. Sonraki model sürümleri (`v1.1+`) yalnızca GitHub Releases üzerinden dağıtılacaktır.
+
+---
+
+<a id="quickstart-tr"></a>
+
+## 6. Hızlı Kurulum ve ROS2 Dağıtımı
+
+### A) Bağımsız PC / Dizüstü Çalıştırma (ROS2 Gerektirmez)
+```bash
+git clone https://github.com/feyyazekici/RoboDost-Medicine-Vision.git
+cd RoboDost-Medicine-Vision
+pip install -r requirements.txt
+
+# EasyOCR'ın headless OpenCV kurulumu sonrası GUI pencere desteğini geri yükleyin:
+pip uninstall -y opencv-python-headless && pip install --force-reinstall --no-deps opencv-python
+
+python pc_medicine_demo.py
+```
+* **Pencere İçi Klavye Kontrolleri:** **`[e]`** Yeni kutu kaydet (4 kare çekim) • **`[s]`** Doz saatini ayarla/güncelle/iptal et • **`[t]`** Anlık hatırlatma ve yanlış kutu doğrulama testi • **`[l]`** Ecza dolabını listele • **`[q]`** Çıkış.
+
+<a id="ros2-tr"></a>
+
+### B) ROS2 Humble / Jazzy ve NVIDIA Jetson Orin Nano Entegrasyonu
+```bash
+cd ~/ros2_ws/src
+git clone https://github.com/feyyazekici/RoboDost-Medicine-Vision.git
+cd ~/ros2_ws
+colcon build --packages-select robodost_medicine
+source install/setup.bash
+
+# (İsteğe Bağlı) FP16 TensorRT motoru üretimi (models/best.engine, CUDA varsa otomatik algılanır):
+python3 src/RoboDost-Medicine-Vision/models/export_tensorrt.py
+
+# 1) 7/24 Bekleme (IDLE) Hatırlatma Servisi (Kamera & GPU kapalıyken ~%0 CPU):
+ros2 run robodost_medicine reminder_daemon
+
+# 2) Görsel Kutu/Etiket Doğrulama ve Kayıt Düğümü:
+ros2 run robodost_medicine medicine_node
+```
+
+#### ROS2 Topic Arayüzü (TTS, STT ve LLM Entegrasyonu)
+| Topic Adı | Mesaj Türü | Yön | Açıklama |
+| :--- | :--- | :---: | :--- |
+| `/camera/image_raw` | `sensor_msgs/Image` | Giriş | Ham robot kamera görüntü akışı |
+| **`/robodost/tts_speak`** | **`std_msgs/String`** | **Çıkış** | Alt akış TTS motorları (ör. Piper) için doğal Türkçe seslendirme metni |
+| `/robodost/medication_reminder` | `std_msgs/String` | Çıkış | Yapılandırılmış JSON hatırlatma olayı (`wake_camera: true` tetikleyicili) |
+| `/robodost/vision_update` | `VisionUpdate` / `String` | Çıkış | Tanınan ilaç adı ve güven skoru |
+| **`/robodost/medicine_command`** | **`std_msgs/String`** | **Giriş** | Komut kanalı: `"ENROLL:AUGMENTIN 1000 MG\|09:30"`, `"SET_TIME:AUGMENTIN\|10:30"`, `"SET_TIME:PAROL\|iptal"`, `"DEMO_REMINDER"` |
+
+---
 ---
 
 <a id="en-docs"></a>
@@ -84,7 +224,7 @@ flowchart TB
 
 ---
 
-## 5. Repository Structure
+## 5. Repository Structure & Weight Management
 
 ```text
 RoboDost-Medicine-Vision/
@@ -105,6 +245,8 @@ RoboDost-Medicine-Vision/
 ├── requirements.txt                     # Python runtime dependencies
 └── LICENSE, NOTICE, CITATION.cff
 ```
+
+> **Weight Storage Policy:** The baseline `v1.0.0` detector checkpoint (`models/best.pt`, `18.7 MB`) is included for single-command offline setup and archived under [**GitHub Releases (`v1.0.0`)**](https://github.com/feyyazekici/RoboDost-Medicine-Vision/releases). Subsequent checkpoints (`v1.1+`) are distributed exclusively via GitHub Releases.
 
 ---
 
@@ -155,79 +297,19 @@ ros2 run robodost_medicine medicine_node
 | **`/robodost/medicine_command`** | **`std_msgs/String`** | **Input** | Control channel: `"ENROLL:AUGMENTIN 1000 MG\|09:30"`, `"SET_TIME:AUGMENTIN\|10:30"`, `"SET_TIME:PAROL\|iptal"`, `"DEMO_REMINDER"` |
 
 ---
----
 
-<a id="tr-docs"></a>
+## 📄 Lisans ve Bildirimler / License & Notice
 
-# 🇹🇷 Türkçe Dokümantasyon
-
-## 1. Problem Tanımı ve Motivasyon
-
-Görme engelli ve az gören bireylerin ilaç kullanımında karşılaştığı en kritik tehlike yalnızca kutu adını okuyamamak değildir:
-1. Türkiye'de eczanelerin ilaç kutularına sonradan yapıştırdığı **sarı kullanım etiketlerindeki** (*"SABAH 1 AKŞAM 1 TOK"*, *"12 SAAT ARAYLA"*) kişiye özel dozaj talimatları **Braille (kabartma) değildir**,
-2. Sonradan görme kaybı yaşayan bireylerin büyük çoğunluğu Braille okuyamaz,
-3. Benzer boyutlu kutuların karıştırılması (**yanlış ilaç içme**) veya mükerrer doz alınması ciddi sağlık riski oluşturur.
-
-**RoboDost-Medicine-Vision**, hem **bağımsız bilgisayar uygulaması** hem de **ROS2 Humble/Jazzy paketi (`robodost_medicine`)** olarak çalışan uçtan uca bir yardımcı bilgisayarla görme ve doz güvenlik sistemidir.
-
----
-
-## 2. Temel Özellikler
-
-1. **Asenkron (Sıfır Donmalı) Çift İş Parçacıklı Boru Hattı (`AccessibleMedicinePipeline`):**
-   * YOLOv8 kutu tespiti, Laplacian bulanıklık filtresi ve sesli kadraj yönlendirmesi (*"Kutuyu yaklaştırın / Sağa kaydırın / Sabit tutun"*) ana iş parçacığında **25–30 FPS** çalışırken, `CLAHE` + `EasyOCR` işlemi arka plan iş parçacığında yürütülür.
-2. **Gölgeye Dayanıklı HSV Sarı Etiket Bölütleme (`YellowLabelDetector`):**
-   * Kutu içinde `< 1 ms` sürede çift geçişli HSV maskeleme yaparak (`V = 32` gölge seviyesine kadar) sarı eczane etiketini ayırır; kutu adı okunurken sarı etiketi maskeleyerek metin karışmasını önler.
-3. **Türkçe Reçete ve Doğal Sesli Saat Çözümleyici (`TurkishPrescriptionParser`):**
-   * *"Tok karnına"* ifadesinden keyfi saat üretmez; **doz periyodunu (`6 / 8 / 12 / 24 saat`)**, ilaç formunu ve özel uyarıları çıkarır. Kullanıcı yalnızca ilk doz saatini (`"10:30"` veya `"sabah 10 buçuk"`) verdiğinde tüm günlük döngüyü (`["10:30", "22:30"]`) otomatik hesaplar *(Örnek tablo için yukarıdaki [Section 4](#patterns-en) bölümüne bakınız).*
-4. **Kişisel `SQLite` Ecza Dolabı (`MedVaultDB`) & Yanlış Kutu / Çift Doz Kalkanı:**
-   * Çok-kareli kayıt moduyla ilacın adını, mg bilgisini, renk histogramını ve sarı etiket kuralını yerel `medvault.db` veritabanına kaydeder; ilaç saatinde yanlış kutu gösterilirse sesli güvenlik uyarısı üretir.
-
----
-
-## 3. Hızlı Kurulum ve Çalıştırma
-
-### A) PC / Dizüstü Bağımsız Çalıştırma (ROS2 Gerektirmez)
-```bash
-git clone https://github.com/feyyazekici/RoboDost-Medicine-Vision.git
-cd RoboDost-Medicine-Vision
-pip install -r requirements.txt
-pip uninstall -y opencv-python-headless && pip install --force-reinstall --no-deps opencv-python
-python pc_medicine_demo.py
-```
-
-### B) ROS2 Humble / Jazzy ve NVIDIA Jetson Orin Nano Entegrasyonu
-```bash
-cd ~/ros2_ws/src
-git clone https://github.com/feyyazekici/RoboDost-Medicine-Vision.git
-cd ~/ros2_ws
-colcon build --packages-select robodost_medicine
-source install/setup.bash
-
-# (İsteğe Bağlı) YOLOv8 FP16 TensorRT motoru üretimi (CUDA varsa otomatik algılanır):
-python3 src/RoboDost-Medicine-Vision/models/export_tensorrt.py
-
-# 1) 7/24 Bekleme (IDLE) Hatırlatma Servisi (~0% CPU):
-ros2 run robodost_medicine reminder_daemon
-
-# 2) Görsel Doğrulama ve Kayıt Düğümü:
-ros2 run robodost_medicine medicine_node
-```
-
----
-
-## 📄 License & Notice / Lisans ve Bildirimler
-
-* **Source Code / Kaynak Kodu:** [Apache License 2.0](LICENSE) — Copyright © 2026 **Abdullah Feyyaz Ekici**.
-* **Third-Party Licenses & Medical Disclaimer:** Please review [NOTICE](NOTICE) regarding runtime dependencies (including Ultralytics YOLO licensing terms) and the assistive non-medical-device disclaimer.
+* **Kaynak Kodu / Source Code:** [Apache License 2.0](LICENSE) — Copyright © 2026 **Abdullah Feyyaz Ekici**.
+* **Üçüncü Parti Lisanslar ve Tıbbi Feragatname / Third-Party Licenses & Medical Disclaimer:** Çalışma zamanı bağımlılıkları (Ultralytics YOLO lisans koşulları dahil) ve tıbbi cihaz olmayan yardımcı sistem feragatnamesi için lütfen [NOTICE](NOTICE) dosyasını inceleyiniz.
 
 ---
 
 <a id="citation"></a>
 
-## 📚 Citation / Atıf
+## 📚 Atıf / Citation
 
-If you use **RoboDost-Medicine-Vision** in your research or robotics project, please cite / Çalışmalarınızda kullanırsanız lütfen aşağıdaki şekilde atıf yapınız:
+**RoboDost-Medicine-Vision** projesini çalışmalarınızda veya robotik projelerinizde kullanırsanız lütfen aşağıdaki şekilde atıf yapınız / If you use **RoboDost-Medicine-Vision** in your research or robotics project, please cite:
 
 ```bibtex
 @software{ekici2026robodost_medicine,
