@@ -1,0 +1,25 @@
+Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+Copyright (c) 2026 Abdullah Feyyaz Ekici
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+-------------------------------------------------------------------------------
+THIRD-PARTY DEPENDENCY NOTICE:
+This repository interfaces with the `ultralytics` YOLO package (licensed under
+GNU AGPL-3.0) for bounding-box detection, `easyocr` (Apache-2.0) for optical
+character recognition, and `rapidfuzz` (MIT) for fuzzy string verification.
+When distributing combined binaries or commercial deployments that bundle
+`ultralytics`, users must comply with Ultralytics' AGPL-3.0 or enterprise terms.

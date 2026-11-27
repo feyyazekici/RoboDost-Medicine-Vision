@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+build/
+install/
+log/
+*.egg-info/
+.pytest_cache/
+
+# Çalışma zamanı lokal veritabanı ve geçici medya
+*.db
+*.db-journal
+*.mp4
+*.webm
+*.engine
+
+# Not: models/best.pt dosyasını GitHub Releases üzerinden paylaşmak isterseniz aşağıdaki satırın yorumunu kaldırın:
+# models/*.pt

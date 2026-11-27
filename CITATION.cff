@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software or architecture in your research or robotics project, please cite it as below."
+title: "RoboDost-Medicine-Vision: Accessible Personal Medicine Enrollment, Turkish Pharmacy Label Parser, and Scheduled Safety Verification"
+type: software
+authors:
+  - family-names: "Ekici"
+    given-names: "Abdullah Feyyaz"
+version: 1.0.0
+date-released: 2026-11-27
+license: Apache-2.0
+repository-code: "https://github.com/feyyazekici/RoboDost-Medicine-Vision"
+url: "https://github.com/feyyazekici/RoboDost-Medicine-Vision"
+keywords:
+  - assistive-technology
+  - visually-impaired
+  - medicine-recognition
+  - pharmacy-label-ocr
+  - ros2
+  - edge-ai
+  - jetson-orin-nano
