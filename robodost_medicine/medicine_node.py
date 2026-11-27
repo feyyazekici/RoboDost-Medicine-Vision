@@ -21,7 +21,7 @@ class MedicineNode(Node):
     """
     ROBODOST Akıllı İlaç Kayıt, Sarı Eczane Etiketi Okuma ve Saatli Sesli Uyarı ROS2 Düğümü.
 
-    Diğer Ekip (Piper TTS / Whisper STT / LLM) Entegrasyon Kanalları:
+    Harici TTS (Piper), STT (Whisper) ve LLM Modülleri İçin Entegrasyon Kanalları:
       • Yayınlanan '/robodost/tts_speak' (std_msgs/String):
           Doğrudan Piper TTS motoruna verilecek doğal Türkçe sesli uyarı/onay cümlesi!
       • Yayınlanan '/robodost/medication_reminder' (std_msgs/String - JSON):
@@ -30,7 +30,7 @@ class MedicineNode(Node):
           - "ENROLL" veya "ENROLL:AUGMENTIN 1000 MG|09:30" -> Kayıt modunu (opsiyonel kullanıcı saatiyle) başlatır.
           - "SET_TIME:AUGMENTIN|09:30" veya "SET_TIME:AUGMENTIN|10:00,22:00" -> İlacın içme saatini ayarlar (12/8 saat aralığı varsa ilk saatten diğerlerini otomatik türetir!).
           - "SET_TIME:PAROL|iptal" -> İlacın saatli alarmını kapatır.
-          - "DEMO_REMINDER" -> Sunum/test için anlık sistem saati hatırlatması tetikler.
+          - "DEMO_REMINDER" -> Test/demo amacıyla anlık sistem saati hatırlatması tetikler.
     """
 
     def __init__(self):

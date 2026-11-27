@@ -24,7 +24,7 @@ from robodost_medicine.pipeline import AccessibleMedicinePipeline, _hud_ascii
 
 
 def speak_async_pc(text_tr: str):
-    """TTS ekibine (/robodost/tts_speak) gidecek Türkçe seslendirme metnini konsola basar."""
+    """'/robodost/tts_speak' kanalına gönderilecek Türkçe seslendirme metnini konsola yazdırır."""
     print(f"\n🔊 [TTS ÇIKTISI -> Piper TTS]: {text_tr}\n")
 
 

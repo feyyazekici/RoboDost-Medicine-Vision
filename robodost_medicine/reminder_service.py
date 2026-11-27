@@ -6,7 +6,7 @@ from .database import MedVaultDB, MedicineRecord
 class MedicationReminderService:
     """
     Robotun sistem saatine göre (veya demo tetiklemesiyle) ilaç vakitlerini takip eden,
-    diğer ekip arkadaşlarının (Piper TTS / LLM grubu) tek bir callback veya ROS2 topic ile
+    harici modüllerin (TTS / LLM) tek bir callback veya ROS2 topic ile
     doğrudan seslendirebileceği Türkçe uyarı cümlelerini üreten servis katmanı.
     """
 
@@ -51,7 +51,7 @@ class MedicationReminderService:
 
     def trigger_demo_reminder(self, medicine_index: int = 0) -> tuple[str, dict] | None:
         """
-        Jüri / sunum demolarında saat 09:00 veya 20:00 olmasını beklemeden
+        Test ve demo senaryolarında saat 09:00 veya 20:00 olmasını beklemeden
         kayıtlı bir ilaç için anlık sistem saati uyarısı simüle eder!
         """
         meds = self.db.list_medicines()

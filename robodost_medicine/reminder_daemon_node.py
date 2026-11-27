@@ -3,7 +3,7 @@
 ROBODOST Idle (Boşta Bekleme) Modu Saatli İlaç Hatırlatma ROS2 Servisi.
 - Kamera, OpenCV, YOLO veya PyTorch YÜKLEMEZ (~0% CPU, ~15 MB RAM).
 - Robot idle (bekleme) durumundayken 7/24 arka planda çalışır; ilaç saati geldiğinde:
-  1) '/robodost/tts_speak' (std_msgs/String) üzerinden Piper TTS ekibine sesli uyarı metnini gönderir,
+  1) '/robodost/tts_speak' (std_msgs/String) üzerinden TTS düğümüne (örn. Piper) sesli uyarı metnini gönderir,
   2) '/robodost/medication_reminder' (std_msgs/String JSON) üzerinden 'wake_camera: true' sinyali yayınlar
      (böylece ana kontrolcü yalnızca doğrulama gerektiğinde kamerayı uyandırabilir!),
   3) '/robodost/medicine_command' üzerinden 'SET_TIME:ILAC|SAAT' ve 'DEMO_REMINDER' komutlarını kamera kapalıyken de işler!

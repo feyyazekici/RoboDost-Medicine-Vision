@@ -8,7 +8,7 @@
 [![Detector](https://img.shields.io/badge/YOLOv8-Custom%20Medicine%20Box%20Detector-16a34a.svg)](#mimari-ve-çalışma-akışı)
 [![OCR & NLP](https://img.shields.io/badge/Turkish%20Rx%20Parser-Yellow%20Pharmacy%20Sticker%20OCR-f59e0b.svg)](#desteklenen-sarı-etiket-ve-sesli-saat-kalıpları)
 [![Safety Shield](https://img.shields.io/badge/Safety-Wrong--Box%20%26%20Duplicate--Dose%20Guard-dc2626.svg)](#temel-özellikler)
-[![Edge AI](https://img.shields.io/badge/Edge%20AI-Jetson%20Orin%20Nano%20%7C%20PC-76b900.svg)](#b-robot-ekibi-için-ros2--nvidia-jetson-orin-nano-entegrasyonu)
+[![Edge AI](https://img.shields.io/badge/Edge%20AI-Jetson%20Orin%20Nano%20%7C%20PC-76b900.svg)](#b-ros2-ve-nvidia-jetson-orin-nano-entegrasyonu)
 [![ROS2](https://img.shields.io/badge/ROS2-Humble%20%7C%20Jazzy-22314e.svg)](package.xml)
 
 **Author / Geliştirici:** Abdullah Feyyaz Ekici
@@ -28,7 +28,7 @@ Görme engelli ve az gören bireylerin günlük ilaç kullanımında karşılaş
 2. İleri yaşta veya sonradan görme kaybı yaşayan bireylerin büyük çoğunluğu kutu üzerindeki kabartma yazıları okuyamaz,
 3. Benzer boyutlu kutuların karıştırılması (**yanlış ilaç içme**) veya ilacın içilip içilmediğinin unutulması (**mükerrer doz alma**) ciddi sağlık tehlikesi yaratır.
 
-**RoboDost-Medicine-Vision**, bu problemi uçtan uca çözmek üzere tasarlanmış; hem **bağımsız masaüstü/dizüstü uygulaması** hem de yardımcı robotlar (**NVIDIA Jetson Orin Nano + ROS2 Humble/Jazzy**) üzerinde tak-çalıştır düğüm olarak çalışan asenkron bir yardımcı bilgisayarla görme (assistive computer vision) sistemidir.
+**RoboDost-Medicine-Vision**, bu problemi uçtan uca çözmek üzere tasarlanmış; hem **bağımsız masaüstü/dizüstü uygulaması** hem de yardımcı robotlar (**NVIDIA Jetson Orin Nano + ROS2 Humble/Jazzy**) üzerinde ROS2 düğümü olarak çalışan asenkron bir yardımcı bilgisayarla görme (assistive computer vision) sistemidir.
 
 ---
 
@@ -126,7 +126,7 @@ python pc_medicine_demo.py
 
 ---
 
-### B) Robot Ekibi İçin ROS2 & NVIDIA Jetson Orin Nano Entegrasyonu
+### B) ROS2 ve NVIDIA Jetson Orin Nano Entegrasyonu
 
 Whisper STT, Merkezi LLM ve Piper TTS modülleri hiçbir özel derleme bağımlılığına ihtiyaç duymadan doğrudan standart `std_msgs/String` ve `sensor_msgs/Image` kanallarıyla haberleşir:
 
@@ -147,7 +147,7 @@ ros2 run robodost_medicine reminder_daemon
 ros2 run robodost_medicine medicine_node
 ```
 
-#### 🔌 ROS2 Haberleşme Arayüzü (TTS, STT ve LLM Ekibi İçin)
+#### 🔌 ROS2 Haberleşme Arayüzü (TTS, STT ve LLM Entegrasyonu)
 | Topic Adı | Mesaj Tipi | Yön | Açıklama |
 | :--- | :--- | :---: | :--- |
 | `/camera/image_raw` | `sensor_msgs/Image` | Giriş | Robot kamerasından gelen ham görüntü akışı |
@@ -163,7 +163,7 @@ ros2 run robodost_medicine medicine_node
 
 ## 🎯 Overview
 
-**RoboDost-Medicine-Vision** is an assistive computer vision and medication safety framework designed for blind and visually impaired individuals, running both as a **standalone PC application** and as a **plug-and-play ROS2 package (`robodost_medicine`)** on **NVIDIA Jetson Orin Nano**.
+**RoboDost-Medicine-Vision** is an assistive computer vision and medication safety framework designed for blind and visually impaired individuals, running both as a **standalone PC application** and as a **ROS2 package (`robodost_medicine`)** on **NVIDIA Jetson Orin Nano**.
 
 In Türkiye, pharmacists attach custom **yellow dosage stickers** (*e.g., "1 morning, 1 evening after meals"*, *"every 12 hours"*) onto medicine boxes. These stickers lack Braille, and most individuals with late-onset vision loss do not read Braille. **RoboDost-Medicine-Vision** combines a custom **YOLOv8 medicine box detector (`models/best.pt`)**, a sub-millisecond shadow-resilient **HSV Yellow Label Segmenter**, an **asynchronous non-blocking bilingual OCR worker (`EasyOCR` + `CLAHE`)**, a **Turkish Prescription NLP Parser**, and a **local `SQLite` Personal Medicine Vault (`MedVaultDB`)** with real-time **Wrong-Box and Duplicate-Dose Safety Shields**.
 
